@@ -39,7 +39,7 @@
 | :--- | :--- | :--- |
 | `TELEGRAM_BOT_TOKEN` | التوكن الخاص بالبوت | من خلال المحادثة مع `@BotFather` في تليجرام. |
 | `TELEGRAM_CHAT_ID` | معرف المحادثة الخاص بك | من خلال المحادثة مع `@userinfobot` في تليجرام. |
-| `CALLMEBOT_PHONE` | رقم هاتفك للواتساب | رقمك مسبوقاً بكود الدولة (مثال: `+2010...`) |
+| `CALLMEBOT_PHONE` | رقم هاتفك للواتساب | رقمك مسبوقاً بكود الدولة (مثال: `2010...`) |
 | `CALLMEBOT_APIKEY` | مفتاح API الواتساب | احصل عليه مجاناً من [موقع CallMeBot](https://www.callmebot.com/). |
 | `GOLD_API_KEY` | مفتاح أسعار الذهب | سجل مجاناً في [GoldAPI.io](https://www.goldapi.io/) وانسخ الـ API Key. |
 

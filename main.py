@@ -30,7 +30,7 @@ def get_prayer_and_date():
     # تنسيق التاريخ
     day_ar = date_hijri['weekday']['ar']
     hijri_str = f"{date_hijri['day']} {date_hijri['month']['ar']} {date_hijri['year']} هـ"
-    gregorian_str = f"{date_gregorian['day']} {date_gregorian['month']['en']} {date_gregorian['year']} م"
+   gregorian_str = f"{date_gregorian['weekday']['en']}, {date_gregorian['day']} {date_gregorian['month']['en']}"
     
     return timings, day_ar, hijri_str, gregorian_str
 

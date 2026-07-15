@@ -1,77 +1,242 @@
-# 🤖 تقرير اليوم التلقائي | Daily Automated Report Bot
+# Cairo Daily Brief 🇪🇬
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-Automated-success.svg)](https://github.com/features/actions)
-
-نظام متكامل مبني بلغة **Python** يعمل تلقائياً كل يوم عبر استضافة **GitHub Actions** المجانية. يقوم النظام بتجميع بيانات حيوية يومية (مواقيت الصلاة، الطقس، الذهب، العملات) وإرسالها في رسالة منسقة وجميلة إلى منصتي **Telegram** و **WhatsApp**.
+An automated, production-ready Python bot that delivers a personalized daily report every morning — covering prayer times, weather, gold prices, and currency exchange rates — directly to Telegram and WhatsApp.
 
 ---
 
-## ⚙️ آلية العمل (Workflow)
-لا يحتاج هذا المشروع إلى سيرفر مدفوع أو استضافة خارجية؛ فهو يعتمد بالكامل على ميزة **GitHub Actions**.
-1. يوجد ملف إعدادات في مسار `.github/workflows/schedule.yml`.
-2. هذا الملف يحتوي على مؤقت زمني (Cron Job) مبرمج لتشغيل كود البايثون يومياً في ساعة محددة.
-3. يقوم كود البايثون بالاتصال بعدة واجهات برمجية (APIs) لجلب البيانات المحدثة.
-4. يجمع الكود البيانات، ينسقها، ويرسلها لك عبر بوت تليجرام وبوت CallMeBot للواتساب.
-5. يتوقف السيرفر فوراً بعد الإرسال للحفاظ على الموارد المجانية.
+## 🔍 System Purpose
+
+Cairo Daily Brief eliminates the need to manually check multiple sources each morning. At a scheduled time, the system:
+
+1. Fetches **prayer times & Hijri/Gregorian date** for Cairo (Aladhan API)
+2. Retrieves **current weather** — temperature and conditions (Open-Meteo API)
+3. Pulls **live gold prices** — 24K and 21K per gram in EGP (GoldAPI)
+4. Fetches **currency exchange rates** — USD and SAR vs EGP (ExchangeRate API)
+5. Calculates the **last third of the night** for Qiyam prayer
+6. Sends a **formatted Arabic report** via Telegram bot and WhatsApp (CallMeBot)
 
 ---
 
-## 🌟 مميزات التقرير اليومي
+## 🏗️ Architecture
 
-* **🕋 الدين والتاريخ:** التاريخ الهجري والميلادي، مواقيت الصلاة بتوقيت القاهرة، وحساب دقيق لموعد بداية **الثلث الأخير من الليل**.
-* **🌤️ الطقس:** حالة الطقس المتوقعة لليوم في القاهرة مع درجتي الحرارة (العظمى والصغرى).
-* **💰 الذهب:** أسعار الذهب الحية في مصر (عيار 24 وعيار 21) بالجنيه المصري.
-* **💵 العملات:** أسعار الصرف المحدثة للدولار الأمريكي والريال السعودي مقابل الجنيه المصري.
+```
+GitHub Actions (Cron Scheduler)
+        │
+        ▼
+   main.py (Python 3)
+        │
+        ├── Aladhan API      → Prayer Times + Hijri Date
+        ├── Open-Meteo API   → Weather (no key required)
+        ├── GoldAPI          → Gold Prices (EGP)
+        ├── ExchangeRate API → USD / SAR rates
+        │
+        ├── Telegram Bot API → Telegram message delivery
+        └── CallMeBot API    → WhatsApp message delivery
+```
 
----
-
-## 🔐 كيفية إعداد المتغيرات السرية (GitHub Secrets)
-للحفاظ على أمان حساباتك، **يجب عدم كتابة أي مفاتيح سرية داخل الكود**. بدلاً من ذلك، نستخدم ميزة `Secrets` في GitHub.
-
-**خطوات الإضافة:**
-1. اذهب إلى صفحة المستودع (Repository) واضغط على **Settings** (الإعدادات).
-2. من القائمة الجانبية اليسرى، انزل لأسفل واضغط على **Secrets and variables** ثم اختر **Actions**.
-3. اضغط على الزر الأخضر **New repository secret**.
-4. أضف المتغيرات التالية (يجب أن يكون الاسم متطابقاً تماماً مع الجدول):
-
-| اسم المتغير (Name) | القيمة (Secret) | كيفية الحصول عليه |
-| :--- | :--- | :--- |
-| `TELEGRAM_BOT_TOKEN` | التوكن الخاص بالبوت | من خلال المحادثة مع `@BotFather` في تليجرام. |
-| `TELEGRAM_CHAT_ID` | معرف المحادثة الخاص بك | من خلال المحادثة مع `@userinfobot` في تليجرام. |
-| `CALLMEBOT_PHONE` | رقم هاتفك للواتساب | رقمك مسبوقاً بكود الدولة (مثال: `2010...`) |
-| `CALLMEBOT_APIKEY` | مفتاح API الواتساب | احصل عليه مجاناً من [موقع CallMeBot](https://www.callmebot.com/). |
-| `GOLD_API_KEY` | مفتاح أسعار الذهب | سجل مجاناً في [GoldAPI.io](https://www.goldapi.io/) وانسخ الـ API Key. |
+**Tech stack:**
+- **Language:** Python 3
+- **Scheduler:** GitHub Actions (`schedule: cron`)
+- **HTTP client:** `requests` with per-call timeouts
+- **Config:** Environment variables via `python-dotenv` / GitHub Secrets
+- **Logging:** Python `logging` module (structured, timestamped)
 
 ---
 
-## 📡 مصادر البيانات (APIs) المستخدمة
+## 🛡️ Production-Ready Resilience
 
-يعتمد المشروع على واجهات برمجية مجانية وموثوقة:
-1. **[Aladhan API](http://aladhan.com/prayer-times-api):** لجلب التاريخ الهجري ومواقيت الصلاة (لا يحتاج مفتاح).
-2. **[Open-Meteo](https://open-meteo.com/):** لجلب بيانات الطقس الدقيقة بدون الحاجة لتسجيل أو مفتاح.
-3. **[ExchangeRate-API](https://www.exchangerate-api.com/):** لجلب أسعار العملات العالمية (لا يحتاج مفتاح).
-4. **[GoldAPI.io](https://www.goldapi.io/):** لجلب سعر أونصة الذهب عالمياً، ويقوم الكود بتحويلها لجرامات عيار 24 و 21. *(يمنح 100 طلب مجاني شهرياً، والبوت يستهلك 30 فقط).*
+This project is designed to **never silently fail**. A common pitfall in automation scripts is that one broken API call crashes the entire run — so no message is ever sent, and no error is recorded.
+
+This system solves that with three layers of resilience:
+
+### 1. Isolated Try-Except Blocks
+Every API call is wrapped in its own `try/except Exception` block. Each function is fully independent — a failure in one has zero effect on the others.
+
+### 2. Graceful Fallbacks
+If any data source is unavailable, its section in the final message is replaced with a clear Arabic fallback text (`البيانات غير متاحة حالياً ⚠️`) rather than crashing or sending an incomplete/broken message.
+
+| Data Source | On Failure |
+|---|---|
+| Prayer Times | Entire prayer block replaced with fallback; `last_third` calculation safely skipped |
+| Weather | Temperature and description replaced with fallback |
+| Gold Prices | Both 24K and 21K values replaced with fallback |
+| Exchange Rates | USD and SAR values replaced with fallback |
+| Telegram Send | Error logged; WhatsApp send still executes |
+| WhatsApp Send | Error logged; does not affect Telegram |
+
+### 3. Structured Logging
+All errors and successes are recorded via Python's `logging` module with timestamps and severity levels — fully visible in the GitHub Actions run logs.
+
+```
+2025-07-15 08:00:01 [INFO]  Starting Cairo Daily Brief...
+2025-07-15 08:00:03 [ERROR] Gold API failed: 429 Too Many Requests
+2025-07-15 08:00:04 [INFO]  Telegram message sent successfully.
+2025-07-15 08:00:05 [INFO]  WhatsApp message sent successfully.
+2025-07-15 08:00:05 [INFO]  Cairo Daily Brief complete.
+```
 
 ---
 
-## 🕒 كيفية تعديل وقت الإرسال
-يتم إرسال الرسالة تلقائياً كل يوم. لتعديل التوقيت:
-1. افتح ملف `.github/workflows/schedule.yml`.
-2. ابحث عن السطر: `- cron: '0 22 * * *'`
-3. التوقيت هنا يعمل بنظام **UTC (توقيت جرينتش)**.
-   * `0 22` تعني الساعة 22:00 بتوقيت جرينتش (أي الساعة 1:00 صباحاً بتوقيت مصر الصيفي).
-   * إذا أردت الرسالة الساعة 7:00 صباحاً بتوقيت مصر، اجعلها: `0 4 * * *`.
+## ⚙️ Setup
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/YousefAutomates/cairo-daily-brief
+cd cairo-daily-brief
+pip install -r requirements.txt
+```
+
+### 2. Configure secrets
+Create a `.env` file (for local runs) or add these as **GitHub Secrets** (for automation):
+
+| Secret | Description |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | Your Telegram bot token from @BotFather |
+| `TELEGRAM_CHAT_ID` | Your Telegram chat/channel ID |
+| `CALLMEBOT_PHONE` | Phone number registered with CallMeBot |
+| `CALLMEBOT_APIKEY` | Your CallMeBot API key |
+| `GOLD_API_KEY` | Your key from goldapi.io |
+
+### 3. Run locally
+```bash
+python main.py
+```
+
+### 4. Automate with GitHub Actions
+The included workflow runs the script automatically via cron. Push to GitHub and configure your secrets under **Settings → Secrets and variables → Actions**.
 
 ---
 
-## 🚀 كيفية تجربة الكود يدوياً (Manual Trigger)
-لا داعي للانتظار لليوم التالي لتجربة البوت، يمكنك تشغيله فوراً:
-1. من أعلى صفحة المستودع، اضغط على تبويب **Actions**.
-2. من القائمة اليسرى، اختر اسم سير العمل **Daily Auto Report**.
-3. على اليمين، اضغط على القائمة المنسدلة **Run workflow**.
-4. اضغط على الزر الأخضر **Run workflow**.
-5. انتظر ثوانٍ، وستصلك الرسالة على تليجرام وواتساب! 🎉
+## 📁 Project Structure
+
+```
+cairo-daily-brief/
+├── main.py            # Core script — data fetching, formatting, delivery
+├── requirements.txt   # Python dependencies
+└── README.md
+```
 
 ---
-*تم تطوير هذا السكربت ليكون خفيفاً، آمناً، ويعمل بشكل مجاني 100% للأبد.*
+
+## 📄 License
+
+MIT
+
+---
+---
+
+# تقرير القاهرة اليومي 🇪🇬
+
+بوت Python آلي ومتكامل يُرسل تقريرًا يوميًا مخصصًا في الصباح — يشمل مواقيت الصلاة، الطقس، أسعار الذهب، وأسعار العملات — مباشرةً إلى Telegram و WhatsApp.
+
+---
+
+## 🔍 الغرض من النظام
+
+يُلغي "تقرير القاهرة اليومي" الحاجة إلى التحقق اليدوي من مصادر متعددة كل صباح. في الوقت المحدد، يقوم النظام بما يلي:
+
+1. جلب **مواقيت الصلاة والتاريخ الهجري/الميلادي** للقاهرة (Aladhan API)
+2. استرداد **حالة الطقس الحالية** — درجات الحرارة والحالة الجوية (Open-Meteo API)
+3. جلب **أسعار الذهب الآنية** — عيار 24 و 21 بالجرام بالجنيه المصري (GoldAPI)
+4. جلب **أسعار صرف العملات** — الدولار والريال السعودي مقابل الجنيه (ExchangeRate API)
+5. حساب **الثلث الأخير من الليل** لصلاة القيام
+6. إرسال **تقرير عربي منسّق** عبر بوت Telegram و WhatsApp (CallMeBot)
+
+---
+
+## 🏗️ المعمارية التقنية
+
+```
+GitHub Actions (جدولة بـ Cron)
+        │
+        ▼
+   main.py (Python 3)
+        │
+        ├── Aladhan API      → مواقيت الصلاة + التاريخ الهجري
+        ├── Open-Meteo API   → الطقس (بدون مفتاح API)
+        ├── GoldAPI          → أسعار الذهب (جنيه مصري)
+        ├── ExchangeRate API → أسعار الدولار والريال
+        │
+        ├── Telegram Bot API → إرسال رسالة Telegram
+        └── CallMeBot API    → إرسال رسالة WhatsApp
+```
+
+**التقنيات المستخدمة:**
+- **اللغة:** Python 3
+- **الجدولة:** GitHub Actions (`schedule: cron`)
+- **HTTP:** مكتبة `requests` مع مهلة زمنية لكل استدعاء
+- **الإعدادات:** متغيرات بيئية عبر `python-dotenv` / GitHub Secrets
+- **التسجيل:** وحدة `logging` في Python (منظّمة مع طوابع زمنية)
+
+---
+
+## 🛡️ المتانة والاستعداد للإنتاج
+
+صُمِّم هذا المشروع لـ **عدم الفشل بصمت أبدًا**. المشكلة الشائعة في سكريبتات الأتمتة هي أن فشل استدعاء API واحد يُعطّل السكريبت بأكمله — فلا تُرسَل أي رسالة، ولا يُسجَّل أي خطأ.
+
+يحل هذا النظام المشكلة بثلاث طبقات من الصلابة:
+
+### 1. كتل Try-Except معزولة
+كل استدعاء API مُغلَّف في كتلة `try/except Exception` مستقلة. كل دالة مستقلة تمامًا — فشل إحداها لا يؤثر على الأخريات.
+
+### 2. قيم بديلة عند الفشل
+إذا كان أي مصدر بيانات غير متاح، يُستبدل قسمه في الرسالة النهائية بنص عربي واضح (`البيانات غير متاحة حالياً ⚠️`) بدلًا من تعطّل السكريبت أو إرسال رسالة ناقصة.
+
+| مصدر البيانات | عند الفشل |
+|---|---|
+| مواقيت الصلاة | يُستبدل القسم كاملًا؛ حساب الثلث الأخير يُتجاوز بأمان |
+| الطقس | درجات الحرارة والحالة تُستبدل بنص بديل |
+| أسعار الذهب | قيمتا العيار 24 و 21 تُستبدلان بنص بديل |
+| أسعار العملات | قيم الدولار والريال تُستبدل بنص بديل |
+| إرسال Telegram | يُسجَّل الخطأ؛ إرسال WhatsApp يستمر |
+| إرسال WhatsApp | يُسجَّل الخطأ؛ لا يؤثر على Telegram |
+
+### 3. تسجيل منظّم للأحداث
+تُسجَّل جميع الأخطاء والنجاحات عبر وحدة `logging` في Python مع طوابع زمنية ومستويات خطورة — مرئية بالكامل في سجلات تشغيل GitHub Actions.
+
+---
+
+## ⚙️ الإعداد
+
+### 1. استنساخ المستودع
+```bash
+git clone https://github.com/YousefAutomates/cairo-daily-brief
+cd cairo-daily-brief
+pip install -r requirements.txt
+```
+
+### 2. إعداد المتغيرات السرية
+أنشئ ملف `.env` (للتشغيل المحلي) أو أضفها كـ **GitHub Secrets** (للأتمتة):
+
+| المتغير | الوصف |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | توكن بوت Telegram من @BotFather |
+| `TELEGRAM_CHAT_ID` | معرّف المحادثة أو القناة على Telegram |
+| `CALLMEBOT_PHONE` | رقم الهاتف المسجل على CallMeBot |
+| `CALLMEBOT_APIKEY` | مفتاح API الخاص بـ CallMeBot |
+| `GOLD_API_KEY` | مفتاحك من goldapi.io |
+
+### 3. التشغيل محليًا
+```bash
+python main.py
+```
+
+### 4. الأتمتة عبر GitHub Actions
+يُشغِّل الـ workflow المضمّن السكريبت تلقائيًا بجدولة Cron. ادفع الكود إلى GitHub وأعدّ متغيراتك السرية من **Settings → Secrets and variables → Actions**.
+
+---
+
+## 📁 هيكل المشروع
+
+```
+cairo-daily-brief/
+├── main.py            # السكريبت الأساسي — جلب البيانات، التنسيق، الإرسال
+├── requirements.txt   # تبعيات Python
+└── README.md
+```
+
+---
+
+## 📄 الرخصة
+
+MIT

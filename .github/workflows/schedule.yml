@@ -3,22 +3,30 @@ name: Daily Auto Report
 on:
   workflow_dispatch: # يتيح تشغيله يدوياً أو عبر طلب خارجي من cron-job.org
 
+permissions:
+  contents: write # لحفظ last_prices.json داخل الريبو
+
+# منع تشغيلين متزامنين حتى لا يتعارض الـ push
+concurrency:
+  group: daily-auto-report
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v6
         with:
           python-version: '3.10'
+          cache: 'pip'
 
       - name: Install Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+        run: pip install -r requirements.txt
 
       - name: Run Script
         env:
@@ -28,3 +36,19 @@ jobs:
           CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
           GOLD_API_KEY: ${{ secrets.GOLD_API_KEY }}
         run: python main.py
+
+      - name: Commit last_prices.json (only if changed)
+        run: |
+          if [ ! -f last_prices.json ]; then
+            echo "last_prices.json not found - nothing to commit."
+            exit 0
+          fi
+          git add last_prices.json
+          if git diff --cached --quiet -- last_prices.json; then
+            echo "No changes in last_prices.json."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: update last_prices.json"
+            git push
+          fi
